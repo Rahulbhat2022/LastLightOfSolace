@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Last Light Of Solace — The Codex</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;500;600&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&display=swap" rel="stylesheet">
+<script src="rules.js"></script>
+<script src="spells.js"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:16px}
+:root{
+  --bg:#080705;--bg-mid:#0f0c0a;--bg-surf:#161210;--bg-raise:#1e1814;--bg-hover:#242018;
+  --ember:#d4500c;--ember-b:#f06522;--ember-d:#7a2e08;
+  --ember-gl:rgba(212,80,12,.16);--ember-br:rgba(212,80,12,.28);
+  --gold:#c4923a;--gold-b:#e0b060;--gold-d:#6a4e20;
+  --txt:#c8b89a;--txt-b:#e4d4b8;--txt-m:#7a6a52;--txt-f:#4a3e30;
+  --bdr:rgba(255,255,255,.06);--bdr-m:rgba(255,255,255,.1);
+  --sw:260px;--hh:60px;
+  --fd:'Cinzel Decorative',serif;--ft:'Cinzel',serif;--fb:'Crimson Pro',Georgia,serif;
+}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--ember-d);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--ember)}
+body{background:var(--bg);color:var(--txt);font-family:var(--fb);font-size:1rem;line-height:1.75;min-height:100vh;overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");opacity:.45}
+.shell{display:grid;grid-template-columns:var(--sw) 1fr;grid-template-rows:var(--hh) 1fr;min-height:100vh}
+
+/* ── TOPBAR ── */
+.topbar{grid-column:1/-1;grid-row:1;position:sticky;top:0;z-index:200;display:flex;align-items:center;gap:1rem;padding:0 1.5rem;background:var(--bg-mid);border-bottom:1px solid var(--bdr);box-shadow:0 1px 30px rgba(0,0,0,.8)}
+.topbar-logo{display:flex;align-items:center;gap:.65rem;cursor:pointer;user-select:none}
+.topbar-logo svg{width:28px;height:28px;flex-shrink:0}
+.topbar-wm{font-family:var(--fd);font-size:.85rem;color:var(--gold-b);letter-spacing:.05em;line-height:1}
+.topbar-wm span{display:block;font-family:var(--ft);font-size:.52rem;letter-spacing:.25em;color:var(--txt-m);text-transform:uppercase;margin-top:.12rem}
+.tsearch{margin-left:auto;display:flex;align-items:center;gap:.5rem;background:var(--bg-surf);border:1px solid var(--bdr);border-radius:3px;padding:.35rem .85rem;width:260px;transition:border-color .2s,width .3s;position:relative}
+.tsearch:focus-within{border-color:var(--ember-br);width:380px}
+.tsearch svg{color:var(--txt-m);flex-shrink:0}
+.tsearch input{background:none;border:none;outline:none;color:var(--txt-b);font-family:var(--fb);font-size:.9rem;width:100%}
+.tsearch input::placeholder{color:var(--txt-m)}
+.sdrop{display:none;position:absolute;top:calc(100% + 6px);right:0;left:0;background:var(--bg-raise);border:1px solid var(--bdr-m);border-radius:3px;z-index:300;max-height:420px;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.8)}
+.sdrop.open{display:block}
+.sd-hd{padding:.5rem .9rem .25rem;font-family:var(--ft);font-size:.57rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ember);border-top:1px solid var(--bdr)}
+.sd-hd:first-child{border-top:none}
+.sd-row{display:flex;align-items:center;gap:.6rem;padding:.42rem .9rem;cursor:pointer;transition:background .12s;font-size:.87rem}
+.sd-row:hover{background:var(--bg-hover)}
+.sd-ico{color:var(--ember);font-size:.72rem;flex-shrink:0;width:14px;text-align:center}
+.sd-name{color:var(--txt-b);flex:1}
+.sd-sub{font-size:.74rem;color:var(--txt-m);white-space:nowrap;padding-left:.5rem}
+.sd-none{padding:1rem .9rem;color:var(--txt-m);font-style:italic;font-size:.88rem}
+
+/* ── SIDEBAR ── */
+.sidebar{grid-column:1;grid-row:2;position:sticky;top:var(--hh);height:calc(100vh - var(--hh));overflow-y:auto;background:var(--bg-mid);border-right:1px solid var(--bdr);padding:1.25rem 0 2rem}
+.nlabel{padding:.5rem 1.25rem .25rem;font-family:var(--ft);font-size:.57rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ember);display:flex;align-items:center;gap:.6rem}
+.nlabel::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--ember-br),transparent)}
+.nitem{display:flex;align-items:center;gap:.6rem;padding:.38rem 1.25rem;font-family:var(--fb);font-size:.92rem;color:var(--txt-m);cursor:pointer;border:none;background:none;width:100%;text-align:left;border-left:2px solid transparent;transition:color .15s,background .15s,border-color .15s}
+.nitem:hover{color:var(--txt);background:var(--bg-hover)}
+.nitem.active{color:var(--gold-b);background:linear-gradient(to right,var(--ember-gl),transparent);border-left-color:var(--ember)}
+.nico{font-size:.75rem;opacity:.6;width:14px;text-align:center}
+.nitem.active .nico{opacity:1}
+.nsub{overflow:hidden;max-height:0;transition:max-height .3s;padding-left:.75rem}
+.nsub.open{max-height:600px}
+.nsubitem{display:flex;align-items:center;gap:.5rem;padding:.28rem 1.25rem;font-size:.82rem;color:var(--txt-f);cursor:pointer;border:none;background:none;width:100%;text-align:left;border-left:1px solid transparent;transition:color .15s,border-color .15s}
+.nsubitem:hover{color:var(--txt-m);border-left-color:var(--bdr-m)}
+.nsubitem.active{color:var(--ember-b);border-left-color:var(--ember)}
+.nsubitem::before{content:'—';font-size:.65rem;opacity:.4}
+.nsubitem.active::before{opacity:1;color:var(--ember)}
+
+/* ── MAIN ── */
+.main{grid-column:2;grid-row:2;overflow-y:auto;overflow-x:hidden}
+.page{display:none;animation:pi .22s ease}
+.page.active{display:block}
+@keyframes pi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* hero */
+.hero{padding:2.75rem 3rem 1.85rem;border-bottom:1px solid var(--bdr);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 55% 100% at 100% 50%,var(--ember-gl),transparent);pointer-events:none}
+.eyebrow{font-family:var(--ft);font-size:.58rem;letter-spacing:.28em;text-transform:uppercase;color:var(--ember);margin-bottom:.45rem}
+.h1{font-family:var(--fd);font-size:1.9rem;color:var(--gold-b);line-height:1.15;margin-bottom:.6rem}
+.hero-desc{font-style:italic;color:var(--txt-m);font-size:.94rem;max-width:540px;line-height:1.65}
+.body{padding:2rem 3rem 4rem;max-width:880px}
+
+/* ── HOME ── */
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:1px;background:var(--bdr);border:1px solid var(--bdr);margin-bottom:2rem}
+.hcard{background:var(--bg-surf);padding:1.35rem 1.15rem;cursor:pointer;transition:background .15s}
+.hcard:hover{background:var(--bg-raise)}
+.hci{font-size:1.2rem;margin-bottom:.5rem;display:block;opacity:.8}
+.hct{font-family:var(--ft);font-size:.83rem;font-weight:600;color:var(--gold-b);margin-bottom:.25rem}
+.hcd{font-size:.79rem;color:var(--txt-m);line-height:1.45}
+.hcb{display:inline-block;margin-top:.55rem;font-family:var(--ft);font-size:.54rem;letter-spacing:.12em;text-transform:uppercase;padding:.13rem .42rem;border-radius:2px}
+.bl{color:var(--ember-b);background:rgba(212,80,12,.1);border:1px solid var(--ember-br)}
+.lore{padding:1.25rem 1.5rem;background:var(--bg-surf);border:1px solid var(--bdr);border-left:3px solid var(--ember-d);font-style:italic;color:var(--txt-m);font-size:.9rem;line-height:1.7}
+.lore cite{display:block;margin-top:.65rem;font-style:normal;font-family:var(--ft);font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:var(--txt-f)}
+
+/* ── SHARED ── */
+.section{margin-bottom:2.75rem}
+.stitle{font-family:var(--ft);font-size:1.05rem;font-weight:600;color:var(--gold-b);margin-bottom:.7rem;display:flex;align-items:center;gap:.75rem;padding-bottom:.5rem;border-bottom:1px solid var(--bdr);position:relative}
+.stitle::after{content:'';position:absolute;bottom:-1px;left:0;width:36px;height:1px;background:var(--ember)}
+.slead{font-size:.92rem;color:var(--txt-m);font-style:italic;margin-bottom:1.1rem;line-height:1.65}
+.rcard{background:var(--bg-surf);border:1px solid var(--bdr);border-radius:2px;padding:.95rem 1.15rem;margin-bottom:2px;transition:border-color .2s}
+.rcard:hover{border-color:rgba(212,80,12,.2)}
+.rn{font-family:var(--ft);font-size:.87rem;font-weight:600;color:var(--txt-b);margin-bottom:.28rem;display:flex;align-items:center;gap:.45rem}
+.rico{color:var(--ember);opacity:.75}
+.rd{font-size:.9rem;color:var(--txt);line-height:1.7}
+.rnote{margin-top:.45rem;font-size:.79rem;color:var(--txt-m);font-style:italic;border-top:1px solid var(--bdr);padding-top:.45rem}
+.rsub{margin-top:.6rem;padding-left:1rem;border-left:2px solid var(--bdr)}
+.rsub-item{margin-bottom:.32rem}
+.rsub-name{font-family:var(--ft);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-right:.32rem}
+.ibox{background:var(--bg-surf);border:1px solid var(--bdr);border-left:3px solid var(--ember-d);padding:.9rem 1.15rem;margin-bottom:.85rem;font-size:.87rem;color:var(--txt-m);line-height:1.65}
+.ibox strong{color:var(--txt-b)}
+
+/* ── WOUNDS TABLE ── */
+.wtbl{width:100%;border-collapse:collapse;font-size:.84rem}
+.wtbl th{font-family:var(--ft);font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--txt-m);background:var(--bg-raise);padding:.45rem .7rem;text-align:left;border-bottom:1px solid var(--bdr)}
+.wtbl td{padding:.52rem .7rem;border-bottom:1px solid var(--bdr);vertical-align:top;color:var(--txt)}
+.wtbl tr:hover td{background:rgba(255,255,255,.013)}
+.wroll{font-family:var(--ft);font-size:.8rem;color:var(--ember);text-align:center}
+.wtype{font-family:var(--ft);font-size:.78rem;color:var(--txt-b);margin-bottom:.12rem}
+.wflav{font-style:italic;color:var(--txt-m);font-size:.79rem;margin-bottom:.15rem}
+.weff{font-size:.82rem;color:var(--txt)}
+
+/* ── STAT GRID ── */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1px;background:var(--bdr);border:1px solid var(--bdr);margin-bottom:1.5rem}
+.scard{background:var(--bg-surf);padding:.95rem 1.15rem;transition:background .15s}
+.scard:hover{background:var(--bg-raise)}
+.sabb{font-family:var(--ft);font-size:.65rem;letter-spacing:.2em;color:var(--ember);margin-bottom:.08rem}
+.sname{font-family:var(--ft);font-size:.9rem;font-weight:600;color:var(--gold-b);margin-bottom:.28rem}
+.sdesc{font-size:.82rem;color:var(--txt-m);line-height:1.55}
+.skgroup{margin-bottom:1rem}
+.skstat{font-family:var(--ft);font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;color:var(--txt-f);margin-bottom:.35rem}
+.sktags{display:flex;flex-wrap:wrap;gap:.28rem}
+.sktag{font-size:.81rem;color:var(--txt);background:var(--bg-surf);border:1px solid var(--bdr);padding:.16rem .52rem;border-radius:2px}
+
+/* ── WEAPON TABLE ── */
+.table{width:100%;border-collapse:collapse;font-size:.83rem;margin-top:.65rem}
+.table th{font-family:var(--ft);font-size:.57rem;letter-spacing:.14em;text-transform:uppercase;color:var(--txt-m);background:var(--bg-raise);padding:.43rem .68rem;text-align:left;border-bottom:1px solid var(--bdr)}
+.table td{padding:.48rem .68rem;border-bottom:1px solid var(--bdr);vertical-align:top;color:var(--txt)}
+.table tr:hover td{background:rgba(255,255,255,.012)}
+.wn{font-family:var(--ft);font-size:.81rem;color:var(--txt-b)}
+.wd{color:var(--ember-b);font-family:var(--ft);font-size:.81rem;font-weight:600}
+.wb{color:var(--gold)}
+
+/* ── MATERIAL CARDS ── */
+.mcard{background:var(--bg-surf);border:1px solid var(--bdr);border-radius:2px;padding:.95rem 1.15rem;margin-bottom:2px;transition:border-color .2s}
+.mcard:hover{border-color:rgba(212,80,12,.2)}
+.mname{font-family:var(--ft);font-size:.88rem;font-weight:600;color:var(--gold-b);margin-bottom:.18rem}
+.meff-vs{font-family:var(--ft);font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ember);margin-bottom:.45rem}
+.meff{font-size:.87rem;color:var(--txt-b);margin-bottom:.38rem}
+.mreason{font-size:.82rem;color:var(--txt-m);font-style:italic;line-height:1.6}
+
+/* ── CREATURE GRID ── */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:1px;background:var(--bdr);border:1px solid var(--bdr)}
+.ccard{background:var(--bg-surf);padding:.95rem 1.1rem;transition:background .15s}
+.ccard:hover{background:var(--bg-raise)}
+.ccn{font-family:var(--ft);font-size:.87rem;font-weight:600;color:var(--txt-b);margin-bottom:.22rem}
+.ccd{font-size:.81rem;color:var(--txt-m);line-height:1.5;margin-bottom:.45rem}
+.cctags{display:flex;gap:.3rem;flex-wrap:wrap}
+.cct{font-family:var(--ft);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;padding:.11rem .38rem;border-radius:2px;border:1px solid var(--bdr)}
+.cct.mat{color:var(--gold);border-color:rgba(196,146,58,.25);background:rgba(196,146,58,.06)}
+.cct.oil{color:var(--ember);border-color:var(--ember-br);background:var(--ember-gl)}
+
+/* ── CRAFT TABLES ── */
+.cblk{margin-bottom:2rem}
+.clabel{font-family:var(--ft);font-size:.76rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);padding:.45rem 0 .3rem;border-bottom:1px solid var(--bdr);margin-bottom:.45rem;display:flex;align-items:center;gap:.5rem}
+.clabel::after{content:'';flex:1;height:1px;background:var(--bdr)}
+.ctbl{width:100%;border-collapse:collapse;font-size:.81rem}
+.ctbl th{font-family:var(--ft);font-size:.56rem;letter-spacing:.13em;text-transform:uppercase;color:var(--txt-m);background:var(--bg-raise);padding:.4rem .64rem;text-align:left;border-bottom:1px solid var(--bdr)}
+.ctbl td{padding:.44rem .64rem;border-bottom:1px solid var(--bdr);vertical-align:top;color:var(--txt)}
+.ctbl tr:hover td{background:rgba(255,255,255,.011)}
+.tier{font-family:var(--ft);font-size:.63rem;padding:.1rem .33rem;border-radius:2px;font-weight:600}
+.t1{color:#8ab4a0;border:1px solid rgba(138,180,160,.25);background:rgba(138,180,160,.06)}
+.t2{color:var(--gold);border:1px solid rgba(196,146,58,.25);background:rgba(196,146,58,.06)}
+.t3{color:var(--ember-b);border:1px solid var(--ember-br);background:var(--ember-gl)}
+.t4{color:#e060e0;border:1px solid rgba(224,96,224,.25);background:rgba(224,96,224,.06)}
+
+/* ── THEORY ── */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1px;background:var(--bdr);border:1px solid var(--bdr)}
+.tcard{background:var(--bg-surf);padding:1.05rem 1.15rem;transition:background .15s}
+.tcard:hover{background:var(--bg-raise)}
+.tcn{font-family:var(--ft);font-size:.83rem;font-weight:600;color:var(--gold-b);margin-bottom:.32rem}
+.tcd{font-size:.86rem;color:var(--txt-m);line-height:1.6}
+
+/* ── SPELLS ── */
+.spell-ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;margin-bottom:1.75rem}
+.lpills{display:flex;gap:2px;background:var(--bg-surf);border:1px solid var(--bdr);border-radius:3px;overflow:hidden;padding:2px}
+.lp{padding:.3rem .85rem;font-family:var(--ft);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--txt-m);background:none;border:none;border-radius:2px;cursor:pointer;transition:all .15s}
+.lp:hover{color:var(--txt);background:var(--bg-hover)}
+.lp.active{color:var(--bg);background:var(--ember)}
+.scount{font-family:var(--ft);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--txt-f);margin-left:auto}
+.scount strong{color:var(--ember)}
+.schblk{margin-bottom:2.5rem}
+.schhdr{display:flex;align-items:baseline;gap:.85rem;margin-bottom:1.2rem;padding-bottom:.55rem;border-bottom:1px solid var(--bdr);position:relative}
+.schhdr::after{content:'';position:absolute;bottom:-1px;left:0;width:44px;height:1px;background:var(--ember)}
+.schico{font-size:1rem;color:var(--ember);opacity:.7}
+.schnm{font-family:var(--ft);font-size:1.1rem;font-weight:600;color:var(--gold-b)}
+.schtag{font-style:italic;color:var(--txt-m);font-size:.82rem}
+.lvldiv{display:flex;align-items:center;gap:.7rem;margin:1.2rem 0 .65rem}
+.lvllbl{font-family:var(--ft);font-size:.56rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ember-d);white-space:nowrap}
+.lvlline{flex:1;height:1px;background:var(--bdr)}
+.spcard{background:var(--bg-surf);border:1px solid var(--bdr);border-radius:2px;margin-bottom:2px;overflow:hidden;transition:border-color .2s}
+.spcard:hover{border-color:rgba(212,80,12,.2)}
+.spcard.open{border-color:var(--ember-br)}
+.sphdr{display:flex;align-items:center;gap:.75rem;padding:.7rem .95rem;cursor:pointer;background:var(--bg-raise);transition:background .15s;user-select:none}
+.sphdr:hover,.spcard.open .sphdr{background:var(--bg-hover)}
+.spcard.open .sphdr{border-bottom:1px solid var(--bdr)}
+.spnm{font-family:var(--ft);font-size:.86rem;font-weight:600;color:var(--txt-b);flex:1}
+.spcard.open .spnm{color:var(--gold-b)}
+.spbdg{font-family:var(--ft);font-size:.56rem;letter-spacing:.1em;color:var(--ember);background:rgba(212,80,12,.1);border:1px solid rgba(212,80,12,.2);padding:.13rem .46rem;border-radius:2px;white-space:nowrap}
+.sparr{color:var(--txt-m);font-size:.6rem;transition:transform .2s;flex-shrink:0}
+.spcard.open .sparr{transform:rotate(180deg);color:var(--ember)}
+.spbody{display:none;padding:1rem 1.15rem 1.15rem}
+.spcard.open .spbody{display:block}
+.comps{display:flex;flex-wrap:wrap;gap:.36rem;margin-bottom:.9rem}
+.comp{display:flex;align-items:center;gap:.36rem;background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:2px;padding:.17rem .5rem;font-size:.76rem}
+.ct{font-family:var(--ft);font-size:.57rem;letter-spacing:.1em;color:var(--gold)}
+.cd{color:var(--txt-m)}
+.cs{color:var(--ember-b);font-weight:600}
+.csep{color:var(--txt-f)}
+.spmeta{display:flex;flex-wrap:wrap;gap:1.15rem;margin-bottom:.82rem}
+.spmi{font-size:.78rem;color:var(--txt-m)}
+.spmi b{font-family:var(--ft);font-size:.57rem;letter-spacing:.1em;text-transform:uppercase;color:var(--txt-f);margin-right:.26rem}
+.spdesc{color:var(--txt);font-size:.91rem;line-height:1.72;margin-bottom:.55rem}
+.spup{border-top:1px solid var(--bdr);padding-top:.58rem;margin-top:.58rem;font-size:.81rem;color:var(--txt-m);font-style:italic}
+.spuplbl{font-style:normal;font-family:var(--ft);font-size:.56rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold-d);margin-right:.36rem}
+.spnoup{border-top:1px solid var(--bdr);padding-top:.58rem;margin-top:.58rem;font-size:.76rem;color:var(--txt-f);font-style:italic}
+mark{background:rgba(212,80,12,.28);color:var(--txt-b);border-radius:1px;padding:0 1px}
+.empty{padding:2.5rem 1rem;text-align:center;color:var(--txt-m);font-style:italic}
+.empty strong{display:block;font-family:var(--ft);font-style:normal;font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:var(--txt-f);margin-bottom:.4rem}
+
+.mob-menu-btn{display:none;flex-direction:column;justify-content:center;gap:5px;background:none;border:none;cursor:pointer;padding:.4rem .5rem;margin-right:.25rem;flex-shrink:0}
+.mob-menu-btn span{display:block;width:20px;height:2px;background:var(--txt-m);border-radius:2px;transition:background .15s}
+.mob-menu-btn:hover span{background:var(--txt)}
+.mob-overlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.7)}
+.mob-overlay.open{display:block}
+.mob-drawer{position:fixed;top:0;left:0;bottom:0;width:80vw;max-width:300px;background:var(--bg-mid);border-right:1px solid var(--bdr);z-index:501;overflow-y:auto;padding:1rem 0 2rem;transform:translateX(-100%);transition:transform .25s ease}
+.mob-overlay.open .mob-drawer{transform:translateX(0)}
+.mob-close{display:flex;align-items:center;gap:.5rem;padding:.5rem 1.25rem .75rem;font-family:var(--ft);font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:var(--txt-m);background:none;border:none;cursor:pointer;margin-bottom:.25rem;width:100%;text-align:left}
+.mob-close:hover{color:var(--txt)}
+/* ── TABLE SCROLL WRAPPER ── */
+.tscroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--bdr);border-radius:2px;margin-top:.65rem}
+.tscroll .table,.tscroll .wtbl,.tscroll .ctbl{margin-top:0;border:none;min-width:520px}
+.tscroll::-webkit-scrollbar{height:4px}
+.tscroll::-webkit-scrollbar-thumb{background:var(--ember-d);border-radius:2px}
+
+/* ── TABLET (≤900px) ── */
+@media(max-width:900px){
+  :root{--sw:220px}
+  .hero{padding:2rem 2rem 1.5rem}
+  .body{padding:1.5rem 2rem 3rem}
+  .hgrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+  .sgrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+  .cgrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+  .tgrid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+  .tsearch{width:200px}
+  .tsearch:focus-within{width:280px}
+}
+
+/* ── MOBILE (≤700px) ── */
+@media(max-width:700px){
+  :root{--sw:0px;--hh:52px}
+  .sidebar{display:none}
+  .mob-menu-btn{display:flex}
+  .hero{padding:1.5rem 1rem 1.15rem}
+  .body{padding:1.25rem 1rem 3rem;max-width:100%}
+  .h1{font-size:1.45rem}
+  .hero-desc{font-size:.85rem}
+  .tsearch{width:130px}
+  .tsearch:focus-within{width:185px}
+  .hgrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+  .sgrid{grid-template-columns:1fr}
+  .cgrid{grid-template-columns:1fr 1fr}
+  .tgrid{grid-template-columns:1fr}
+  .table,.wtbl,.ctbl{font-size:.76rem;min-width:480px}
+  .table th,.wtbl th,.ctbl th{font-size:.52rem;padding:.35rem .5rem}
+  .table td,.wtbl td,.ctbl td{padding:.4rem .5rem}
+  .sphdr{padding:.6rem .75rem;gap:.5rem;min-height:48px}
+  .spbody{padding:.75rem .75rem 1rem}
+  .comps{gap:.25rem}
+  .comp{font-size:.7rem;padding:.14rem .4rem}
+  .spmeta{gap:.75rem}
+  .spnm{font-size:.8rem}
+  .spell-ctrl{gap:.5rem}
+  .lpills{flex-wrap:wrap}
+  .lp{padding:.28rem .65rem}
+  .rcard{padding:.75rem .9rem}
+  .cblk{margin-bottom:1.5rem}
+  .clabel{font-size:.68rem}
+  .scount{margin-left:0;width:100%}
+  .nitem,.nsubitem,.lp,.sd-row{min-height:44px;display:flex;align-items:center}
+}
+
+/* ── VERY SMALL (≤380px) ── */
+@media(max-width:380px){
+  .cgrid{grid-template-columns:1fr}
+  .hgrid{grid-template-columns:1fr 1fr}
+  .topbar-wm span{display:none}
+  .tsearch{width:110px}
+  .tsearch:focus-within{width:155px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-logo" onclick="showPage('home')">
+    <svg viewBox="0 0 28 36" fill="none">
+      <defs>
+        <linearGradient id="go" x1="14" y1="2" x2="14" y2="34" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f06522"/><stop offset="100%" stop-color="#6a1e04"/></linearGradient>
+        <linearGradient id="gi" x1="14" y1="10" x2="14" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f8a040"/><stop offset="100%" stop-color="#c04010"/></linearGradient>
+      </defs>
+      <path d="M14 2C14 2 5 11 5 20C5 25.5 9 30 14 30C19 30 23 25.5 23 20C23 11 14 2 14 2Z" fill="url(#go)" opacity=".9"/>
+      <path d="M14 9C14 9 9 15 9 20.5C9 23.5 11.2 26 14 26C16.8 26 19 23.5 19 20.5C19 15 14 9 14 9Z" fill="url(#gi)"/>
+      <path d="M14 17C14 17 12 19.5 12 22C12 23.1 12.9 24 14 24C15.1 24 16 23.1 16 22C16 19.5 14 17 14 17Z" fill="white" opacity=".7"/>
+      <ellipse cx="14" cy="33" rx="5" ry="2" fill="black" opacity=".35"/>
+    </svg>
+    <div class="topbar-wm">Last Light Of Solace<span>The Codex</span></div>
+  </div>
+  <button class="mob-menu-btn" id="mob-menu-btn" onclick="toggleMobMenu()" aria-label="Open navigation">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="tsearch" id="swrap">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="gsearch" placeholder="Search everything…" autocomplete="off" oninput="doSearch(this.value)" onfocus="openDrop()">
+    <div class="sdrop" id="sdrop"></div>
+  </div>
+</header>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="nlabel">Navigate</div>
+  <button class="nitem active" id="nav-home"     onclick="showPage('home')"><span class="nico">⌂</span>Home</button>
+  <div class="nlabel" style="margin-top:.5rem">Magic</div>
+  <button class="nitem" id="nav-magic"       onclick="showPage('magic')"><span class="nico">✦</span>Magic Theory</button>
+  <button class="nitem" id="nav-spellrules"  onclick="showPage('spellrules')"><span class="nico">⟳</span>Spell Mechanics</button>
+  <button class="nitem" id="nav-spells"      onclick="showPage('spells');setSchool('all')"><span class="nico">◎</span>All Spells</button>
+  <div class="nsub open" id="school-subnav"></div>
+  <div class="nlabel" style="margin-top:.5rem">Combat</div>
+  <button class="nitem" id="nav-actions"  onclick="showPage('actions')"><span class="nico">⬡</span>Actions</button>
+  <button class="nitem" id="nav-wounds"   onclick="showPage('wounds')"><span class="nico">✕</span>Wounds</button>
+  <div class="nlabel" style="margin-top:.5rem">Character</div>
+  <button class="nitem" id="nav-stats"    onclick="showPage('stats')"><span class="nico">◈</span>Stats &amp; Skills</button>
+  <button class="nitem" id="nav-weapons"  onclick="showPage('weapons')"><span class="nico">⚔</span>Weapons</button>
+  <button class="nitem" id="nav-armors" onclick="showPage('armors')">
+  <span class="nico">🛡</span>Armors
+  </button>
+  <div class="nlabel" style="margin-top:.5rem">Creatures</div>
+  <button class="nitem" id="nav-creatures" onclick="showPage('creatures')"><span class="nico">☽</span>Creature Types</button>
+  <div class="nlabel" style="margin-top:.5rem">Crafting</div>
+  <button class="nitem" id="nav-oils"     onclick="showPage('oils')"><span class="nico">🜁</span>Monster Oils</button>
+  <button class="nitem" id="nav-poisons"  onclick="showPage('poisons')"><span class="nico">⚗</span>Poisons</button>
+</nav>
+
+<!-- MOBILE NAV DRAWER -->
+<div class="mob-overlay" id="mob-overlay" onclick="closeMobMenu()">
+  <div class="mob-drawer" onclick="event.stopPropagation()">
+    <button class="mob-close" onclick="closeMobMenu()">✕ &nbsp;Close</button>
+    <div class="nlabel">Navigate</div>
+    <button class="nitem" onclick="mobNav('home')"><span class="nico">⌂</span>Home</button>
+    <div class="nlabel" style="margin-top:.5rem">Magic</div>
+    <button class="nitem" onclick="mobNav('magic')"><span class="nico">✦</span>Magic Theory</button>
+    <button class="nitem" onclick="mobNav('spellrules')"><span class="nico">⟳</span>Spell Mechanics</button>
+    <button class="nitem" onclick="mobNav('spells')"><span class="nico">◎</span>All Spells</button>
+    <div style="padding-left:.75rem" id="mob-school-subnav"></div>
+    <div class="nlabel" style="margin-top:.5rem">Combat</div>
+    <button class="nitem" onclick="mobNav('actions')"><span class="nico">⬡</span>Actions</button>
+    <button class="nitem" onclick="mobNav('wounds')"><span class="nico">✕</span>Wounds</button>
+    <div class="nlabel" style="margin-top:.5rem">Character</div>
+    <button class="nitem" onclick="mobNav('stats')"><span class="nico">◈</span>Stats &amp; Skills</button>
+    <button class="nitem" onclick="mobNav('weapons')"><span class="nico">⚔</span>Weapons</button>
+    <button class="nitem" onclick="mobNav('armors')"><span class="nico">🛡</span>Armors</button>
+    <div class="nlabel" style="margin-top:.5rem">Creatures</div>
+    <button class="nitem" onclick="mobNav('creatures')"><span class="nico">☽</span>Creature Types</button>
+    <div class="nlabel" style="margin-top:.5rem">Crafting</div>
+    <button class="nitem" onclick="mobNav('oils')"><span class="nico">🜁</span>Monster Oils</button>
+    <button class="nitem" onclick="mobNav('poisons')"><span class="nico">⚗</span>Poisons</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="hero"><div class="eyebrow">Reference Guide</div><h1 class="h1">The Codex</h1><p class="hero-desc">Rules, magic, and lore for the world of Solace — a city of ash and ambition, lit by a sun that may already be dying.</p></div>
+  <div class="body"><div class="hgrid" id="hgrid"></div><div class="lore">Magic originates from the Source — a celestial anomaly that emits quantum particles of light stretched into strings. These filaments permeate the world like threads of potential energy woven through reality. Spellcasting is the art of manipulating these strings through Vocal resonance, Somatic weaving, and Material anchoring. Only those with magical sight can perceive them at all.<cite>— On the Nature of the Source, Kemura Academy</cite></div></div>
+</div>
+
+<!-- MAGIC THEORY -->
+<div class="page" id="page-magic">
+  <div class="hero"><div class="eyebrow">The Source</div><h1 class="h1">Magic Theory</h1><p class="hero-desc">The physics of the Source strings — how magic works, why it works, and what it costs to bend it to your will.</p></div>
+  <div class="body" id="magic-body"></div>
+</div>
+
+<!-- SPELL MECHANICS -->
+<div class="page" id="page-spellrules">
+  <div class="hero"><div class="eyebrow">Spellcasting Rules</div><h1 class="h1">Spell Mechanics</h1><p class="hero-desc">How spells interact with targets, how damage is reduced, when threshold saves apply, and how concentration works during and after casting.</p></div>
+  <div class="body" id="spellrules-body"></div>
+</div>
+
+<!-- SPELLS -->
+<div class="page" id="page-spells">
+  <div class="hero"><div class="eyebrow">Schools of Magic</div><h1 class="h1">Spells</h1><p class="hero-desc">Nine schools, each a different means of manipulating the Source strings. Each component — Somatic, Verbal, Material — demands its own actions and its own threshold of successes.</p></div>
+  <div class="body">
+    <div class="spell-ctrl">
+      <div class="lpills" id="level-pills"></div>
+      <div class="scount" id="scount"></div>
+    </div>
+    <div id="spell-out"></div>
+  </div>
+</div>
+
+<!-- ACTIONS -->
+<div class="page" id="page-actions">
+  <div class="hero"><div class="eyebrow">Combat</div><h1 class="h1">Actions &amp; Reactions</h1><p class="hero-desc">Unlike D&amp;D, you gain more actions as you level — not more attacks per action. Reactions cost from your next turn. Every decision is a real trade-off.</p></div>
+  <div class="body" id="actions-body"></div>
+</div>
+
+<!-- WOUNDS -->
+<div class="page" id="page-wounds">
+  <div class="hero"><div class="eyebrow">Combat</div><h1 class="h1">Wounds</h1><p class="hero-desc">This system is more brutal than most. Combat is lethal. Deep wounds bleed out. Survival is about reducing damage — not absorbing it.</p></div>
+  <div class="body" id="wounds-body"></div>
+</div>
+
+<!-- STATS -->
+<div class="page" id="page-stats">
+  <div class="hero"><div class="eyebrow">Character</div><h1 class="h1">Stats &amp; Skills</h1><p class="hero-desc">Eight core attributes, each governing a distinct domain. Weapons often combine two stats — a bow uses both Strength and Composure.</p></div>
+  <div class="body" id="stats-body"></div>
+</div>
+
+<!-- WEAPONS -->
+<div class="page" id="page-weapons">
+  <div class="hero"><div class="eyebrow">Combat</div><h1 class="h1">Weapons</h1><p class="hero-desc">Melee, ranged, range penalties, and the materials that make weapons effective against specific creature types.</p></div>
+  <div class="body" id="weapons-body"></div>
+</div>
+<!-- Armors -->
+<div class="page" id="page-armors">
+  <div class="hero"><div class="eyebrow">Combat</div><h1 class="h1">Armors</h1><p class="hero-desc">Rules regarding armors.</p></div>
+  <div class="body" id="armors-body"></div>
+</div>
+
+
+<!-- CREATURES -->
+<div class="page" id="page-creatures">
+  <div class="hero"><div class="eyebrow">Bestiary</div><h1 class="h1">Creature Types</h1><p class="hero-desc">Fourteen creature categories. Each has specific material and oil vulnerabilities — the right preparation before a hunt is half the battle.</p></div>
+  <div class="body" id="creatures-body"></div>
+</div>
+
+<!-- OILS -->
+<div class="page" id="page-oils">
+  <div class="hero"><div class="eyebrow">Crafting</div><h1 class="h1">Monster Oils</h1><p class="hero-desc">Applied to weapons before a hunt. Three tiers per creature type — each tier requires rarer components but delivers dramatically better results.</p></div>
+  <div class="body" id="oils-body"></div>
+</div>
+
+<!-- POISONS -->
+<div class="page" id="page-poisons">
+  <div class="hero"><div class="eyebrow">Crafting</div><h1 class="h1">Poisons</h1><p class="hero-desc">Where oils target monsters, poisons target mortals. Four tiers from common blade coatings to legendary mind-shattering serums.</p></div>
+  <div class="body" id="poisons-body"></div>
+</div>
+
+</main>
+</div>
+
+<script>
+// ── STATE ──
+let curPage='home', curSchool='all', curLevel='all';
+
+// ── ROUTING ──
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nitem').forEach(n=>n.classList.remove('active'));
+  const pg=document.getElementById('page-'+id); if(pg) pg.classList.add('active');
+  const nb=document.getElementById('nav-'+id);  if(nb) nb.classList.add('active');
+  curPage=id; closeDrop();
+  const r = {
+  magic: rMagic,
+  spellrules: rSpellRules,
+  actions: rActions,
+  wounds: rWounds,
+  stats: rStats,
+  weapons: rWeapons,
+  armors: rArmors,
+  creatures: rCreatures,
+  oils: rOils,
+  poisons: rPoisons,
+  spells: rSpells
+};
+  if(r[id]) r[id]();
+}
+
+// ── FILTERS ──
+function setSchool(s){curSchool=s;document.querySelectorAll('.nsubitem').forEach(n=>n.classList.toggle('active',n.dataset.school===s));if(curPage==='spells')rSpells()}
+function setLevel(l,btn){curLevel=l;document.querySelectorAll('.lp').forEach(p=>p.classList.remove('active'));btn.classList.add('active');if(curPage==='spells')rSpells()}
+function toggleCard(el){el.classList.toggle('open')}
+function hl(t,q){if(!q)return t;return t.replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>')}
+
+// ── SEARCH INDEX ──
+let idx=null, sacts={};
+function buildIdx(){
+  const a=[];
+  SPELLS.filter(sp=>sp.level<=SPELL_LEVEL_CAP).forEach(sp=>a.push({type:'Spell',pg:'spells',ico:'◎',name:sp.name,sub:SCHOOLS.find(s=>s.id===sp.school)?.name+' · Lvl '+sp.level,body:sp.desc+' '+(sp.upcast||''),go:()=>{showPage('spells');setSchool(sp.school)}}));
+  STATS.forEach(s=>a.push({type:'Stat',pg:'stats',ico:'◈',name:s.name,sub:s.abbr,body:s.desc,go:()=>showPage('stats')}));
+  SKILLS.forEach(g=>g.skills.forEach(sk=>a.push({type:'Skill',pg:'stats',ico:'◈',name:sk,sub:g.stat,body:sk+' '+g.stat,go:()=>showPage('stats')})));
+  ACTIONS.forEach(ac=>a.push({type:'Action',pg:'actions',ico:'⬡',name:ac.name,sub:'Actions',body:ac.desc+' '+(ac.note||''),go:()=>showPage('actions')}));
+  DEEP_WOUND_TABLE.forEach(w=>a.push({type:'Wound',pg:'wounds',ico:'✕',name:w.type,sub:'Roll '+w.roll,body:w.effect+' '+w.flavor,go:()=>showPage('wounds')}));
+  MELEE_WEAPONS.forEach(w=>a.push({type:'Weapon',pg:'weapons',ico:'⚔',name:w.name,sub:w.ability,body:w.feature,go:()=>showPage('weapons')}));
+  RANGED_WEAPONS.forEach(w=>a.push({type:'Weapon',pg:'weapons',ico:'⚔',name:w.name,sub:w.ability,body:w.feature,go:()=>showPage('weapons')}));
+  WEAPON_MATERIALS.forEach(m=>a.push({type:'Material',pg:'weapons',ico:'⬡',name:m.name,sub:m.effective,body:m.effect+' '+m.reason,go:()=>showPage('weapons')}));
+  CREATURE_TYPES.forEach(c=>a.push({type:'Creature',pg:'creatures',ico:'☽',name:c.name,sub:c.material,body:c.desc,go:()=>showPage('creatures')}));
+  OIL_TABLES.forEach(ot=>ot.oils.forEach(o=>a.push({type:'Oil',pg:'oils',ico:'🜁',name:o.name,sub:ot.creature,body:o.effect+' '+o.components,go:()=>showPage('oils')})));
+  POISON_TABLES.forEach(pt=>pt.poisons.forEach(p=>a.push({type:'Poison',pg:'poisons',ico:'⚗',name:p.name,sub:'Tier '+pt.tier,body:p.effect+' '+p.components,go:()=>showPage('poisons')})));
+  MAGIC_THEORY.forEach(m=>a.push({type:'Theory',pg:'magic',ico:'✦',name:m.name,sub:'Magic Theory',body:m.desc,go:()=>showPage('magic')}));
+  SPELL_MECHANICS.forEach(m=>a.push({type:'Rule',pg:'spellrules',ico:'⟳',name:m.name,sub:'Spell Mechanics',body:m.desc,go:()=>showPage('spellrules')}));
+  CONCENTRATION_RULES.forEach(m=>a.push({type:'Rule',pg:'spellrules',ico:'⟳',name:m.name,sub:'Concentration',body:m.desc,go:()=>showPage('spellrules')}));
+  COMBAT_RULES.forEach(r=>a.push({type:'Rule',pg:'actions',ico:'⬡',name:r.name,sub:'Combat Rules',body:r.desc,go:()=>showPage('actions')}));
+  return a;
+}
+function doSearch(val){
+  if(!idx) idx=buildIdx();
+  const q=val.trim().toLowerCase(), dd=document.getElementById('sdrop');
+  if(!q){dd.innerHTML='';dd.classList.remove('open');return}
+  const res=idx.filter(it=>(it.name+' '+it.body+' '+it.sub).toLowerCase().includes(q)).slice(0,45);
+  if(!res.length){dd.innerHTML='<div class="sd-none">No results.</div>';dd.classList.add('open');return}
+  const grps={};res.forEach(r=>{if(!grps[r.type])grps[r.type]=[];grps[r.type].push(r)});
+  sacts={};let html='',n=0;
+  Object.entries(grps).forEach(([type,items])=>{
+    html+=`<div class="sd-hd">${type}s</div>`;
+    items.forEach(item=>{const k='k'+n++;sacts[k]=item.go;html+=`<div class="sd-row" onclick="sacts['${k}']()"><span class="sd-ico">${item.ico}</span><span class="sd-name">${hl(item.name,q)}</span><span class="sd-sub">${item.sub}</span></div>`});
+  });
+  dd.innerHTML=html;dd.classList.add('open');
+}
+function openDrop(){const v=document.getElementById('gsearch').value;if(v.trim())doSearch(v)}
+function closeDrop(){document.getElementById('sdrop').classList.remove('open')}
+document.addEventListener('click',e=>{if(!document.getElementById('swrap').contains(e.target))closeDrop()});
+
+// ── SUBNAV ──
+function buildSubnav(){
+  document.getElementById('school-subnav').innerHTML=SCHOOLS.map(s=>`<button class="nsubitem" data-school="${s.id}" onclick="showPage('spells');setSchool('${s.id}')">${s.name}</button>`).join('');
+}
+
+// ── HOME ──
+function buildHome(){
+  const cards=[
+    {i:'✦',t:'Magic Theory',  d:'The Source strings. Physics of spellcasting.',      pg:'magic'},
+    {i:'⟳',t:'Spell Mechanics',d:'Auto-hit damage, threshold saves, concentration.',   pg:'spellrules'},
+    {i:'◎',t:'Spells',         d:'Nine schools. Components, costs, and upcasting.',    pg:'spells'},
+    {i:'⬡',t:'Actions',        d:'Actions, reactions, movement, flanking.',            pg:'actions'},
+    {i:'✕',t:'Wounds',         d:'Surface, deep wounds, and the d10 wound table.',     pg:'wounds'},
+    {i:'◈',t:'Stats & Skills', d:'Eight core attributes and their governing skills.',  pg:'stats'},
+    {i:'⚔',t:'Weapons',        d:'Melee, ranged, range rules, and materials.',         pg:'weapons'},
+    { i:'🛡', t:'Armors', d:'Different base armors', pg:'armors' },
+    {i:'☽',t:'Creature Types', d:'Fourteen categories with material & oil weaknesses.',pg:'creatures'},
+    {i:'🜁',t:'Monster Oils',   d:'Tier 1–3 oils for every creature type.',            pg:'oils'},
+    {i:'⚗',t:'Poisons',        d:'Tier 1–4. Effects, components, and costs.',         pg:'poisons'},
+  ];
+  document.getElementById('hgrid').innerHTML=cards.map(c=>`<div class="hcard" onclick="showPage('${c.pg}')"><span class="hci">${c.i}</span><div class="hct">${c.t}</div><div class="hcd">${c.d}</div><span class="hcb bl">Available</span></div>`).join('');
+}
+
+// ── SPELLS ──
+function rSpells(){
+  const out=document.getElementById('spell-out');
+  // Build level pills from cap if not yet built
+  const pills=document.getElementById('level-pills');
+  if(!pills.dataset.built){
+    pills.dataset.built=1;
+    let h=`<button class="lp active" onclick="setLevel('all',this)">All</button>`;
+    for(let i=1;i<=SPELL_LEVEL_CAP;i++) h+=`<button class="lp" onclick="setLevel('${i}',this)">Lvl ${i}</button>`;
+    pills.innerHTML=h;
+  }
+  let fl=SPELLS.filter(sp=>sp.level<=SPELL_LEVEL_CAP&&(curSchool==='all'||sp.school===curSchool)&&(curLevel==='all'||String(sp.level)===curLevel));
+  document.getElementById('scount').innerHTML=`Showing <strong>${fl.length}</strong> spell${fl.length!==1?'s':''}`;
+  if(!fl.length){out.innerHTML='<div class="empty"><strong>Nothing Found</strong>No spells match.</div>';return}
+  const g={};fl.forEach(sp=>{if(!g[sp.school])g[sp.school]={};if(!g[sp.school][sp.level])g[sp.school][sp.level]=[];g[sp.school][sp.level].push(sp)});
+  let html='';
+  SCHOOLS.forEach(sch=>{
+    if(!g[sch.id])return;
+    html+=`<div class="schblk"><div class="schhdr"><span class="schico">${sch.icon}</span><span class="schnm">${sch.name}</span><span class="schtag">— ${sch.tagline}</span></div>`;
+    Object.keys(g[sch.id]).sort((a,b)=>a-b).forEach(lvl=>{
+      html+=`<div class="lvldiv"><span class="lvllbl">Level ${lvl}</span><span class="lvlline"></span></div>`;
+      g[sch.id][lvl].forEach(sp=>html+=spCard(sp));
+    });
+    html+='</div>';
+  });
+  out.innerHTML=html;
+}
+function spCard(sp){
+  const comps=sp.components.map(c=>`<div class="comp"><span class="ct">${c.type}</span><span class="csep">·</span><span class="cd">${c.time}</span><span class="csep">·</span><span class="cs">${c.succ} succ</span></div>`).join('');
+  const up=sp.upcast?`<div class="spup"><span class="spuplbl">Upcast</span>${sp.upcast}</div>`:`<div class="spnoup">Cannot be upcast.</div>`;
+  return`<div class="spcard" onclick="toggleCard(this)"><div class="sphdr"><span class="spnm">${sp.name}</span><span class="spbdg">${sp.cost}</span><span class="sparr">▾</span></div><div class="spbody"><div class="comps">${comps}</div><div class="spmeta"><div class="spmi"><b>Duration</b>${sp.duration}</div><div class="spmi"><b>Range</b>${sp.range}</div><div class="spmi"><b>Level</b>${sp.level}</div></div><p class="spdesc">${sp.desc}</p>${up}</div></div>`;
+}
+
+// ── MAGIC THEORY ──
+function rMagic(){const el=document.getElementById('magic-body');if(el.dataset.r)return;el.dataset.r=1;el.innerHTML=`<div class="tgrid">${MAGIC_THEORY.map(t=>`<div class="tcard"><div class="tcn">${t.name}</div><div class="tcd">${t.desc}</div></div>`).join('')}</div>`}
+
+// ── SPELL MECHANICS ──
+function rSpellRules(){
+  const el=document.getElementById('spellrules-body');if(el.dataset.r)return;el.dataset.r=1;
+  const defRow=(stat,roll)=>`<tr><td style="color:var(--txt-b);font-family:var(--ft);font-size:.79rem">${stat}</td><td style="color:var(--ember)">${roll}</td></tr>`;
+  const concRow=(event,dc,succ)=>`<tr><td style="color:var(--txt-b);font-family:var(--ft);font-size:.79rem">${event}</td><td style="color:var(--ember)">${dc}</td><td style="color:var(--gold)">${succ}</td></tr>`;
+  el.innerHTML=`
+    <div class="section">
+      <div class="stitle">Damage spells — auto-hit</div>
+      <div class="slead">Spells never miss. A damage spell lands automatically. The target rolls a relevant stat combination to reduce incoming wounds.</div>
+      ${SPELL_MECHANICS.slice(0,5).map(m=>`<div class="rcard"><div class="rn">${m.name}</div><div class="rd">${m.desc}</div></div>`).join('')}
+      <div class="tscroll" style="margin-top:.85rem"><table class="table">
+        <thead><tr><th>Damage type</th><th>Defensive roll</th></tr></thead>
+        <tbody>
+          ${defRow('Physical force, kinetic','Fortitude + Toughness')}
+          ${defRow('Heat or fire','Fortitude + Toughness')}
+          ${defRow('Cold or frost','Fortitude + Toughness')}
+          ${defRow('Poison or decay','Fortitude + Toughness')}
+          ${defRow('Radiant or solar','Fortitude + Toughness')}
+          ${defRow('Mental or psychic','Resolve + Focus')}
+          ${defRow('Fear','Resolve + Focus')}
+          ${defRow('Stated: no save / no reduction','No roll — full damage')}
+        </tbody>
+      </table></div>
+    </div>
+    <div class="section">
+      <div class="stitle">Pass-fail spells — the threshold</div>
+      <div class="ibox"><strong>Threshold DC</strong> = spell point cost + 2 &nbsp;|&nbsp; <strong>Successes needed to resist</strong> = caster's points in spellcasting Focus skill</div>
+      ${SPELL_MECHANICS.slice(5).map(m=>`<div class="rcard"><div class="rn">${m.name}</div><div class="rd">${m.desc}</div></div>`).join('')}
+    </div>
+    <div class="section">
+      <div class="stitle">Concentration — casting</div>
+      ${CONCENTRATION_RULES.slice(0,2).map(m=>`<div class="rcard"><div class="rn">${m.name}</div><div class="rd">${m.desc}</div></div>`).join('')}
+    </div>
+    <div class="section">
+      <div class="stitle">Concentration — sustaining spells</div>
+      <div class="ibox">You may concentrate on <strong>any number of spells simultaneously.</strong> Each costs spell points equal to its level per round. No action required — cost is paid at the start of your turn.</div>
+      <div class="tscroll" style="margin-top:.85rem"><table class="table">
+        <thead><tr><th>Wound received</th><th>Check DC</th><th>Successes needed</th></tr></thead>
+        <tbody>
+          ${concRow('Shallow wound','6','Equal to spell level')}
+          ${concRow('Deep wound','8','Equal to spell level')}
+          ${concRow('Lose mental faculties','Automatic failure','No check — spell ends')}
+        </tbody>
+      </table></div>
+      <div class="slead" style="margin-top:.85rem">Roll: Focus + spellcasting ability. One check per spell per wounding instance.</div>
+      ${CONCENTRATION_RULES.slice(2).map(m=>`<div class="rcard"><div class="rn">${m.name}</div><div class="rd">${m.desc}</div></div>`).join('')}
+    </div>`;
+}
+
+// ── ACTIONS ──
+function rActions(){
+  const el=document.getElementById('actions-body');if(el.dataset.r)return;el.dataset.r=1;
+  let h=`<div class="ibox"><strong>Starting Resources</strong> — Each adventurer begins their turn with: <strong>1 Action, 1 Half Action, Movement,</strong> and <strong>1 Interact</strong>. These improve via class levels, backgrounds, and race.</div><div class="section">`;
+  ACTIONS.forEach(a=>{
+    const subs=a.sub?`<div class="rsub">${a.sub.map(s=>`<div class="rsub-item"><span class="rsub-name">${s.name}</span>${s.desc}</div>`).join('')}</div>`:'';
+    const note=a.note?`<div class="rnote">${a.note}</div>`:'';
+    h+=`<div class="rcard"><div class="rn"><span class="rico">${a.icon}</span>${a.name}</div><div class="rd">${a.desc}</div>${subs}${note}</div>`;
+  });
+  h+=`</div><div class="section"><div class="stitle">Combat Rules</div>`;
+  COMBAT_RULES.forEach(r=>h+=`<div class="rcard"><div class="rn">${r.name}</div><div class="rd">${r.desc}</div></div>`);
+  h+='</div>';el.innerHTML=h;
+  h+=`</div><div class="section"><div class="stitle">Combat Actions</div>`;
+  COMBAT_Actions.forEach(r=>h+=`<div class="rcard"><div class="rn">${r.name}</div><div class="rd">${r.desc}</div></div>`);
+  h+='</div>';el.innerHTML=h;
+}
+
+// ── WOUNDS ──
+function rWounds(){
+  const el=document.getElementById('wounds-body');if(el.dataset.r)return;el.dataset.r=1;
+  const w=WOUND_RULES;
+  el.innerHTML=`
+    <div class="section"><div class="stitle">Physical Wounds</div>
+      <div class="ibox">${w.physical.intro}</div>
+      <div class="rcard"><div class="rn">Shallow Wound</div><div class="rd">${w.physical.shallow}</div></div>
+      <div class="rcard"><div class="rn">Deep Wound</div><div class="rd">${w.physical.deep}</div></div>
+      <div class="rcard"><div class="rn">Stabilizing a Deep Wound</div><div class="rd">${w.physical.stabilize}</div></div>
+    </div>
+    <div class="section"><div class="stitle">Deep Wound Table <span style="font-weight:400;font-size:.74rem;color:var(--txt-m)">— Roll d10 when receiving a deep wound</span></div>
+      <div class="tscroll"><table class="wtbl">
+        <thead><tr><th style="width:38px">d10</th><th>Wound Type</th><th>Effect</th></tr></thead>
+        <tbody>${DEEP_WOUND_TABLE.map(w=>`<tr><td class="wroll">${w.roll}</td><td><div class="wtype">${w.type}</div><div class="wflav">${w.flavor}</div></td><td><div class="weff">${w.effect}</div></td></tr>`).join('')}</tbody>
+      </table></div>
+    </div>
+    <div class="section"><div class="stitle">Mental Wounds</div>
+      <div class="ibox">${w.mental.intro}</div>
+      <div class="rcard"><div class="rn">Recovery</div><div class="rd">${w.mental.note}</div></div>
+    </div>`;
+}
+
+// ── STATS ──
+function rStats(){
+  const el=document.getElementById('stats-body');if(el.dataset.r)return;el.dataset.r=1;
+  el.innerHTML=`
+    <div class="section"><div class="stitle">Core Attributes</div>
+      <div class="sgrid">${STATS.map(s=>`<div class="scard"><div class="sabb">${s.abbr}</div><div class="sname">${s.name}</div><div class="sdesc">${s.desc}</div></div>`).join('')}</div>
+    </div>
+    <div class="section"><div class="stitle">Skills</div>
+      <div class="slead">Tied to their governing attribute. When making a skill check, roll dice from the relevant stat plus the skill modifier.</div>
+      ${SKILLS.map(g=>`<div class="skgroup"><div class="skstat">${g.stat}</div><div class="sktags">${g.skills.map(sk=>`<span class="sktag">${sk}</span>`).join('')}</div></div>`).join('')}
+    </div>`;
+}
+
+// ── WEAPONS ──
+function rWeapons(){
+  const el=document.getElementById('weapons-body');if(el.dataset.r)return;el.dataset.r=1;
+  el.innerHTML=`
+    <div class="section"><div class="stitle">Melee Weapons</div>
+      <div class="tscroll"><table class="table"><thead><tr><th>Weapon</th><th>Ability</th><th>Dice</th><th>Block</th><th>Range</th><th>Feature</th></tr></thead>
+      <tbody>${MELEE_WEAPONS.map(w=>`<tr><td><span class="wn">${w.name}</span></td><td>${w.ability}</td><td><span class="wd">${w.dice>0?w.dice+'d10':'—'}</span></td><td><span class="wb">${w.block}</span></td><td>${w.range}</td><td style="color:var(--txt-m);font-size:.79rem">${w.feature}</td></tr>`).join('')}</tbody></table></div>
+      <div class="ibox" style="margin-top:.7rem">Attacking a target at <strong>short range</strong> gives them +1 DC on block. A shield negates this.</div>
+    </div>
+    <div class="section"><div class="stitle">Ranged Weapons</div>
+      <div class="tscroll"><table class="table"><thead><tr><th>Weapon</th><th>Ability</th><th>Dice</th><th>Range</th><th>Prereq</th><th>Feature</th></tr></thead>
+      <tbody>${RANGED_WEAPONS.map(w=>`<tr><td><span class="wn">${w.name}</span></td><td>${w.ability}</td><td><span class="wd">${w.dice>0?w.dice+'d10':'—'}</span></td><td style="font-size:.79rem;color:var(--txt-m)">${w.range}</td><td style="font-size:.79rem">${w.prereq}</td><td style="color:var(--txt-m);font-size:.79rem">${w.feature}</td></tr>`).join('')}</tbody></table></div>
+    </div>
+    <div class="section"><div class="stitle">Range Penalties</div>
+      <div class="tscroll"><table class="table"><thead><tr><th>Range Band</th><th>Penalty</th></tr></thead>
+      <tbody>${RANGE_RULES.map(r=>`<tr><td>${r.range}</td><td style="color:var(--ember)">${r.penalty}</td></tr>`).join('')}</tbody></table></div>
+      <div class="ibox" style="margin-top:.7rem"><strong>Cover:</strong> +1 DC per level of cover. &nbsp; <strong>Moving Target:</strong> +1 DC if target moved last turn. &nbsp; <strong>Aim:</strong> Spend a half action to reduce DC by 1 on next ranged attack.</div>
+    </div>
+    <div class="section"><div class="stitle">Weapon Materials</div>
+      <div class="slead">Different materials are effective against specific creature types. The wrong material against a supernatural creature may deal no meaningful damage.</div>
+      ${WEAPON_MATERIALS.map(m=>`<div class="mcard"><div class="mname">${m.name}</div><div class="meff-vs">Effective vs: ${m.effective}</div><div class="meff">${m.effect}</div><div class="mreason">${m.reason}</div></div>`).join('')}
+      <div class="ibox" style="margin-top:.7rem">${MATERIAL_GAPS}</div>
+    </div>`;
+}
+function rArmors(){
+  const el = document.getElementById('armors-body');
+  if(el.dataset.r) return;
+  el.dataset.r = 1;
+
+  el.innerHTML = `
+    <div class="section">
+      <div class="stitle">Armors</div>
+
+      <div class="tscroll"><table class="table">
+        <thead>
+          <tr>
+            <th>Armor</th>
+            <th>Category</th>
+            <th>Slashing</th>
+            <th>Bludgeoning</th>
+            <th>Piercing</th>
+            <th>Features</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${ARMORS.map(w => `
+            <tr>
+              <td><span class="wn">${w.name}</span></td>
+              <td>${w.Category}</td>
+              <td>${w.Slashing}</td>
+              <td>${w.Bludgeoning}</td>
+              <td>${w.Piercing}</td>
+              <td style="color:var(--txt-m);font-size:.79rem">${w.Features}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table></div>
+
+      <div class="ibox" style="margin-top:.7rem">
+        Alacrity- Once a turn you may take the dodge action for free. Any unarmored person also gains this feature.
+      </div>
+      <div class="ibox" style="margin-top:.7rem">
+        Loud-Any stealth checks made while wearing equipment with this feature increases the stealth dc by the amount in the parentheses. 
+      </div>
+      <div class="ibox" style="margin-top:.7rem">
+        Encumber sum- Wearing this kind of equipment makes it harder to move for longer duration. Thus any athletics checks made for sprints are made with +2 dc. When moving through difficult terrain your movement is quartered. And standing up from pron costs an action
+      </div>
+    </div>
+  `;
+}
+
+// ── CREATURES ──
+function rCreatures(){
+  const el=document.getElementById('creatures-body');if(el.dataset.r)return;el.dataset.r=1;
+  el.innerHTML=`<div class="cgrid">${CREATURE_TYPES.map(c=>`<div class="ccard"><div class="ccn">${c.name}</div><div class="ccd">${c.desc}</div><div class="cctags"><span class="cct mat">⬡ ${c.material}</span><span class="cct oil">🜁 ${c.oil}</span></div></div>`).join('')}</div>`;
+}
+
+// ── OILS ──
+function rOils(){
+  const el=document.getElementById('oils-body');if(el.dataset.r)return;el.dataset.r=1;
+  const tc=['','t1','t2','t3'];
+  let h=`<div class="section"><div class="stitle">Components</div>
+    <div class="rcard"><div class="rn">Primary Bases</div><div class="rd">${OIL_COMPONENTS.bases.join('<br>')}</div></div>
+    <div class="rcard"><div class="rn">Stabilizers</div><div class="rd">${OIL_COMPONENTS.stabilizers.join('<br>')}</div></div>
+    <div class="rcard"><div class="rn">Enhancers</div><div class="rd">${OIL_COMPONENTS.enhancers.join('<br>')}</div></div>
+  </div><div class="section"><div class="stitle">Oils by Creature Type</div>`;
+  OIL_TABLES.forEach(ot=>{
+    h+=`<div class="cblk"><div class="clabel">${ot.creature}</div><div class="tscroll"><table class="ctbl"><thead><tr><th>Tier</th><th>Name</th><th>Components</th><th>Effect</th><th>Duration</th><th>DC</th></tr></thead><tbody>${ot.oils.map(o=>`<tr><td><span class="tier ${tc[o.tier]}">T${o.tier}</span></td><td style="color:var(--txt-b);white-space:nowrap">${o.name}</td><td style="color:var(--txt-m);font-size:.78rem">${o.components}</td><td>${o.effect}</td><td style="white-space:nowrap">${o.duration}</td><td style="white-space:nowrap;color:var(--ember)">${o.dc}</td></tr>`).join('')}</tbody></table></div></div>`;
+  });
+  h+=`</div><div class="section"><div class="stitle">Crafting</div>
+    <div class="tscroll" style="max-width:300px"><table class="table"><thead><tr><th>Tier</th><th>Time</th></tr></thead><tbody>${OIL_CRAFT_RULES.map(r=>`<tr><td><span class="tier ${tc[r.tier]}">T${r.tier}</span></td><td>${r.time}</td></tr>`).join('')}</tbody></table></div>
+    <div style="margin-top:1rem">${OIL_SKILL_BONUSES.map(b=>`<div class="rcard" style="margin-bottom:2px"><div class="rn">${b.skill}</div><div class="rd">${b.bonus}</div></div>`).join('')}</div>
+  </div>`;
+  el.innerHTML=h;
+}
+
+// ── POISONS ──
+function rPoisons(){
+  const el=document.getElementById('poisons-body');if(el.dataset.r)return;el.dataset.r=1;
+  const tc=['','t1','t2','t3','t4'];
+  let h=`<div class="section"><div class="stitle">Poison Recipes</div>`;
+  POISON_TABLES.forEach(pt=>{
+    h+=`<div class="cblk"><div class="clabel">Tier ${pt.tier}</div><div class="tscroll"><table class="ctbl"><thead><tr><th>Name</th><th>Components</th><th>Effect</th><th>Duration</th><th>DC</th></tr></thead><tbody>${pt.poisons.map(p=>`<tr><td style="color:var(--txt-b);white-space:nowrap">${p.name}</td><td style="color:var(--txt-m);font-size:.78rem">${p.components}</td><td>${p.effect}</td><td style="white-space:nowrap">${p.duration}</td><td style="color:var(--ember);white-space:nowrap">${p.dc}</td></tr>`).join('')}</tbody></table></div></div>`;
+  });
+  h+=`</div><div class="section"><div class="stitle">Crafting Times &amp; Skills</div>
+    <div class="tscroll" style="max-width:300px;margin-bottom:1rem"><table class="table"><thead><tr><th>Tier</th><th>Time</th></tr></thead><tbody>${POISON_CRAFT_RULES.map(r=>`<tr><td><span class="tier ${tc[r.tier]}">T${r.tier}</span></td><td>${r.time}</td></tr>`).join('')}</tbody></table></div>
+    ${POISON_SKILL_BONUSES.map(b=>`<div class="rcard" style="margin-bottom:2px"><div class="rn">${b.skill}</div><div class="rd">${b.bonus}</div></div>`).join('')}
+  </div><div class="section"><div class="stitle">Component Costs</div>
+    <div class="tscroll"><table class="table"><thead><tr><th>Component</th><th>Cost</th><th>Rarity</th></tr></thead><tbody>${POISON_COMPONENTS.map(c=>`<tr><td>${c.name}</td><td style="color:var(--gold)">${c.cost}</td><td style="color:var(--txt-m)">${c.rarity}</td></tr>`).join('')}</tbody></table></div>
+  </div>`;
+  el.innerHTML=h;
+}
+
+// ── MOBILE NAV ──
+function toggleMobMenu(){document.getElementById('mob-overlay').classList.toggle('open')}
+function closeMobMenu(){document.getElementById('mob-overlay').classList.remove('open')}
+function mobNav(id){closeMobMenu();showPage(id);if(id==='spells')setSchool('all')}
+function buildMobSchoolSubnav(){
+  const el=document.getElementById('mob-school-subnav');
+  if(!el)return;
+  el.innerHTML=SCHOOLS.map(s=>`<button class="nsubitem" data-school="${s.id}" onclick="closeMobMenu();showPage('spells');setSchool('${s.id}')">${s.name}</button>`).join('');
+}
+
+// ── INIT ──
+buildSubnav();
+buildHome();
+buildMobSchoolSubnav();
+rSpells();
+</script>
+</body>
+</html>
